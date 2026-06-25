@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.rescueReportRoutes = void 0;
+const client_1 = require("@prisma/client");
+const express_1 = require("express");
+const rescueReportController_1 = require("../controllers/rescueReportController");
+const authMiddleware_1 = require("../middlewares/authMiddleware");
+const roleMiddleware_1 = require("../middlewares/roleMiddleware");
+const asyncHandler_1 = require("../utils/asyncHandler");
+exports.rescueReportRoutes = (0, express_1.Router)();
+exports.rescueReportRoutes.post('/', authMiddleware_1.authMiddleware, (0, asyncHandler_1.asyncHandler)(rescueReportController_1.rescueReportController.create));
+exports.rescueReportRoutes.get('/me', authMiddleware_1.authMiddleware, (0, asyncHandler_1.asyncHandler)(rescueReportController_1.rescueReportController.listMine));
+exports.rescueReportRoutes.get('/', authMiddleware_1.authMiddleware, (0, roleMiddleware_1.roleMiddleware)(client_1.Role.ADMIN), (0, asyncHandler_1.asyncHandler)(rescueReportController_1.rescueReportController.listAll));
+exports.rescueReportRoutes.patch('/:id/status', authMiddleware_1.authMiddleware, (0, roleMiddleware_1.roleMiddleware)(client_1.Role.ADMIN), (0, asyncHandler_1.asyncHandler)(rescueReportController_1.rescueReportController.updateStatus));

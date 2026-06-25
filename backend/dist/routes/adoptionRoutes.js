@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.adoptionRoutes = void 0;
+const client_1 = require("@prisma/client");
+const express_1 = require("express");
+const adoptionController_1 = require("../controllers/adoptionController");
+const authMiddleware_1 = require("../middlewares/authMiddleware");
+const roleMiddleware_1 = require("../middlewares/roleMiddleware");
+const asyncHandler_1 = require("../utils/asyncHandler");
+exports.adoptionRoutes = (0, express_1.Router)();
+exports.adoptionRoutes.post('/', authMiddleware_1.authMiddleware, (0, asyncHandler_1.asyncHandler)(adoptionController_1.adoptionController.create));
+exports.adoptionRoutes.get('/me', authMiddleware_1.authMiddleware, (0, asyncHandler_1.asyncHandler)(adoptionController_1.adoptionController.listMine));
+exports.adoptionRoutes.get('/', authMiddleware_1.authMiddleware, (0, roleMiddleware_1.roleMiddleware)(client_1.Role.ADMIN), (0, asyncHandler_1.asyncHandler)(adoptionController_1.adoptionController.listAll));
+exports.adoptionRoutes.patch('/:id/status', authMiddleware_1.authMiddleware, (0, roleMiddleware_1.roleMiddleware)(client_1.Role.ADMIN), (0, asyncHandler_1.asyncHandler)(adoptionController_1.adoptionController.updateStatus));

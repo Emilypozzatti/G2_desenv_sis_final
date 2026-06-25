@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.routes = void 0;
+const express_1 = require("express");
+const adoptionRoutes_1 = require("./adoptionRoutes");
+const animalRoutes_1 = require("./animalRoutes");
+const authRoutes_1 = require("./authRoutes");
+const rescueReportRoutes_1 = require("./rescueReportRoutes");
+exports.routes = (0, express_1.Router)();
+exports.routes.get('/health', (_req, res) => res.json({ status: 'ok' }));
+exports.routes.use('/auth', authRoutes_1.authRoutes);
+exports.routes.use('/animals', animalRoutes_1.animalRoutes);
+exports.routes.use('/adoptions', adoptionRoutes_1.adoptionRoutes);
+exports.routes.use('/rescue-reports', rescueReportRoutes_1.rescueReportRoutes);

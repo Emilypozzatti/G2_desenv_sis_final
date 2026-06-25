@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AnimalStatus {
+  AVAILABLE
+  ADOPTED
+  IN_TREATMENT
+}
+
+enum AnimalSex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum AdoptionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RescueStatus {
+  OPEN
+  RESCUED
+  CANCELED
+}
+
+model User {
+  id               String            @id @default(uuid())
+  name             String
+  email            String            @unique
+  password         String
+  role             Role              @default(USER)
+  adoptionRequests AdoptionRequest[]
+  rescueReports    RescueReport[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@map("users")
+}
+
+model Animal {
+  id               String            @id @default(uuid())
+  name             String
+  species          String
+  breed            String?
+  age              Int?
+  size             String
+  sex              AnimalSex?
+  description      String?
+  status           AnimalStatus
+  imageUrl         String?
+  adoptionRequests AdoptionRequest[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@map("animals")
+}
+
+model AdoptionRequest {
+  id        String         @id @default(uuid())
+  userId    String
+  animalId  String
+  message   String?
+  status    AdoptionStatus @default(PENDING)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  animal    Animal         @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId, animalId])
+  @@map("adoption_requests")
+}
+
+model RescueReport {
+  id          String       @id @default(uuid())
+  userId      String
+  description String
+  location    String
+  status      RescueStatus @default(OPEN)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("rescue_reports")
+}
